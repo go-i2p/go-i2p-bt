@@ -43,7 +43,7 @@ func (p Peer) Addresses() (addrs []metainfo.Address, err error) {
 	if strings.HasSuffix(p.IP, ".i2p") {
 		var netAddr net.Addr
 		if netAddr, err = i2pkeys.NewI2PAddrFromString(strings.TrimSuffix(p.IP, ".i2p")); err != nil {
-			return
+			return addrs, err
 		} else {
 			return []metainfo.Address{{IP: netAddr, Port: p.Port}}, nil
 		}
@@ -61,7 +61,7 @@ func (p Peer) Addresses() (addrs []metainfo.Address, err error) {
 		}
 	}
 
-	return
+	return addrs, err
 }
 
 // Peers is a set of the peers.
@@ -71,7 +71,7 @@ type Peers []Peer
 func (ps *Peers) UnmarshalBencode(b []byte) (err error) {
 	var v interface{}
 	if err = bencode.DecodeBytes(b, &v); err != nil {
-		return
+		return err
 	}
 
 	switch vs := v.(type) {
@@ -174,12 +174,12 @@ func (ps Peers) MarshalBencode() (b []byte, err error) {
 	buf.WriteByte('l')
 	for _, p := range ps {
 		if err = bencode.NewEncoder(buf).Encode(p); err != nil {
-			return
+			return b, err
 		}
 	}
 	buf.WriteByte('e')
 	b = buf.Bytes()
-	return
+	return b, err
 }
 
 func (ps Peers) marshalCompactBencode() (b []byte, err error) {
@@ -204,7 +204,7 @@ type Peers6 []Peer
 func (ps *Peers6) UnmarshalBencode(b []byte) (err error) {
 	var s string
 	if err = bencode.DecodeBytes(b, &s); err != nil {
-		return
+		return err
 	}
 
 	_len := len(s)
@@ -216,13 +216,13 @@ func (ps *Peers6) UnmarshalBencode(b []byte) (err error) {
 	for i := 0; i < _len; i += 18 {
 		var addr metainfo.Address
 		if err = addr.UnmarshalBinary([]byte(s[i : i+18])); err != nil {
-			return
+			return err
 		}
 		peers = append(peers, Peer{IP: addr.IP.String(), Port: addr.Port})
 	}
 
 	*ps = peers
-	return
+	return err
 }
 
 // MarshalBencode implements the interface bencode.Marshaler.

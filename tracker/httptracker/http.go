@@ -134,7 +134,7 @@ func (r AnnounceRequest) ToQuery() (vs url.Values) {
 		vs.Set("compact", "0")
 	}
 
-	return
+	return vs
 }
 
 // FromQuery converts URL Query to itself.
@@ -380,7 +380,7 @@ func (t *Client) send(c context.Context, u string, vs url.Values, r interface{})
 
 	req, err := NewRequestWithContext(c, http.MethodGet, url, nil)
 	if err != nil {
-		return
+		return err
 	}
 
 	var resp *http.Response
@@ -391,7 +391,7 @@ func (t *Client) send(c context.Context, u string, vs url.Values, r interface{})
 	}
 
 	if err != nil {
-		return
+		return err
 	}
 
 	if resp.Body != nil {
@@ -399,7 +399,7 @@ func (t *Client) send(c context.Context, u string, vs url.Values, r interface{})
 	}
 
 	if err != nil {
-		return
+		return err
 	}
 
 	return bencode.NewDecoder(resp.Body).Decode(r)
@@ -417,7 +417,7 @@ func (t *Client) Announce(c context.Context, req *AnnounceRequest) (resp Announc
 
 	err = t.send(c, t.AnnounceURL, req.ToQuery(), &resp)
 
-	return
+	return resp, err
 }
 
 // Scrape sends a Scrape request to the tracker.
@@ -428,5 +428,5 @@ func (t *Client) Scrape(c context.Context, infohashes []metainfo.Hash) (resp Scr
 	}
 
 	err = t.send(c, t.ScrapeURL, url.Values{"info_hash": hs}, &resp)
-	return
+	return resp, err
 }

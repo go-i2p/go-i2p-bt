@@ -27,13 +27,13 @@ import (
 
 type testHandler struct{}
 
-func (testHandler) OnConnect(raddr net.Addr) (err error) { return }
+func (testHandler) OnConnect(raddr net.Addr) (err error) { return err }
 func (testHandler) OnAnnounce(raddr net.Addr, req AnnounceRequest) (
 	r AnnounceResponse, err error,
 ) {
 	if req.Port != 80 {
 		err = errors.New("port is not 80")
-		return
+		return r, err
 	}
 
 	if len(req.Exts) > 0 {
@@ -53,7 +53,7 @@ func (testHandler) OnAnnounce(raddr net.Addr, req AnnounceRequest) (
 		Seeders:   3,
 		Addresses: []metainfo.Address{{IP: &net.IPAddr{IP: net.ParseIP("127.0.0.1")}, Port: 8001}},
 	}
-	return
+	return r, err
 }
 
 func (testHandler) OnScrap(raddr net.Addr, infohashes []metainfo.Hash) (
@@ -67,7 +67,7 @@ func (testHandler) OnScrap(raddr net.Addr, infohashes []metainfo.Hash) (
 			Completed: uint32(i)*10 + 3,
 		}
 	}
-	return
+	return rs, err
 }
 
 func ExampleClient() {

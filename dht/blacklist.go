@@ -149,7 +149,7 @@ func (bl *blacklist) In(ip string, port int) (yes bool) {
 		}
 	}
 	bl.lock.RUnlock()
-	return
+	return yes
 }
 
 func (bl *blacklist) Add(ip string, port int) {

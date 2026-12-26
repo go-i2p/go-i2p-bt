@@ -112,7 +112,7 @@ func (utc *Client) getTranID() uint32 {
 func (utc *Client) parseError(b []byte) (tid uint32, reason string) {
 	tid = binary.BigEndian.Uint32(b[:4])
 	reason = string(b[4:])
-	return
+	return tid, reason
 }
 
 func (utc *Client) send(b []byte) (err error) {
@@ -121,7 +121,7 @@ func (utc *Client) send(b []byte) (err error) {
 	if err == nil && n < len(b) {
 		err = io.ErrShortWrite
 	}
-	return
+	return err
 }
 
 func (utc *Client) connect(ctx context.Context) (err error) {
@@ -131,13 +131,13 @@ func (utc *Client) connect(ctx context.Context) (err error) {
 	binary.Write(buf, binary.BigEndian, ActionConnect)
 	binary.Write(buf, binary.BigEndian, tid)
 	if err = utc.send(buf.Bytes()); err != nil {
-		return
+		return err
 	}
 
 	data := make([]byte, 32)
 	n, err := utc.readResp(ctx, data)
 	if err != nil {
-		return
+		return err
 	} else if n < 8 {
 		return io.ErrShortBuffer
 	}
@@ -162,7 +162,7 @@ func (utc *Client) connect(ctx context.Context) (err error) {
 
 	utc.cid = binary.BigEndian.Uint64(data[8:16])
 	utc.last = time.Now()
-	return
+	return err
 }
 
 func (utc *Client) getConnectionID(ctx context.Context) (cid uint64, err error) {
@@ -172,7 +172,7 @@ func (utc *Client) getConnectionID(ctx context.Context) (cid uint64, err error) 
 			cid = utc.cid
 		}
 	}
-	return
+	return cid, err
 }
 
 func (utc *Client) announce(ctx context.Context, req AnnounceRequest) (
@@ -180,25 +180,25 @@ func (utc *Client) announce(ctx context.Context, req AnnounceRequest) (
 ) {
 	cid, err := utc.getConnectionID(ctx)
 	if err != nil {
-		return
+		return r, err
 	}
 
 	tid := utc.getTranID()
 	if err = utc.sendAnnounceRequest(cid, tid, req); err != nil {
-		return
+		return r, err
 	}
 
 	data, err := utc.readAnnounceResponse(ctx)
 	if err != nil {
-		return
+		return r, err
 	}
 
 	if err = utc.validateAnnounceResponse(data, tid); err != nil {
-		return
+		return r, err
 	}
 
 	r.DecodeFrom(data[8:], utc.ipv4)
-	return
+	return r, err
 }
 
 // sendAnnounceRequest constructs and sends the UDP announce request with connection ID, transaction ID, and request data.
@@ -265,35 +265,35 @@ func (utc *Client) scrape(c context.Context, ihs []metainfo.Hash) (
 ) {
 	cid, tid, err := utc.setupScrapeConnection(c)
 	if err != nil {
-		return
+		return rs, err
 	}
 
 	requestData := utc.buildScrapeRequest(cid, tid, ihs)
 	if err = utc.send(requestData); err != nil {
-		return
+		return rs, err
 	}
 
 	responseData, err := utc.readScrapeResponse(c)
 	if err != nil {
-		return
+		return rs, err
 	}
 
 	if err = utc.validateScrapeResponse(responseData, tid); err != nil {
-		return
+		return rs, err
 	}
 
 	rs = utc.parseScrapeResults(responseData[8:])
-	return
+	return rs, err
 }
 
 // setupScrapeConnection establishes connection and generates transaction ID for scrape request.
 func (utc *Client) setupScrapeConnection(c context.Context) (cid uint64, tid uint32, err error) {
 	cid, err = utc.getConnectionID(c)
 	if err != nil {
-		return
+		return cid, tid, err
 	}
 	tid = utc.getTranID()
-	return
+	return cid, tid, err
 }
 
 // buildScrapeRequest constructs the UDP scrape request buffer with connection ID, action, transaction ID, and infohashes.

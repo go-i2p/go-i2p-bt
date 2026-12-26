@@ -397,7 +397,7 @@ func (s *Server) addNode(a net.Addr, id metainfo.Hash, ro bool) (r int) {
 		s.conf.Blacklist.Add(utils.IPAddr(a), utils.Port(a))
 	}
 
-	return
+	return r
 }
 
 func (s *Server) addNode2(node krpc.Node, ro bool) int {
@@ -749,7 +749,7 @@ func (s *Server) send(raddr net.Addr, m krpc.Message) (wrote bool, err error) {
 		wrote, err = s._send(raddr, m)
 	}
 
-	return
+	return wrote, err
 }
 
 func (s *Server) _send(raddr net.Addr, m krpc.Message) (wrote bool, err error) {
@@ -767,7 +767,7 @@ func (s *Server) _send(raddr net.Addr, m krpc.Message) (wrote bool, err error) {
 	if err != nil {
 		err = fmt.Errorf("error writing %d bytes to %s: %s", buf.Len(), raddr, err)
 		s.conf.Blacklist.Add(utils.IPAddr(raddr), 0)
-		return
+		return wrote, err
 	}
 
 	wrote = true
@@ -775,7 +775,7 @@ func (s *Server) _send(raddr net.Addr, m krpc.Message) (wrote bool, err error) {
 		err = io.ErrShortWrite
 	}
 
-	return
+	return wrote, err
 }
 
 func (s *Server) sendError(raddr net.Addr, tid, reason string, code int) {
@@ -805,7 +805,7 @@ func (s *Server) request(t *transaction) (err error) {
 	} else {
 		s.transactionManager.AddTransaction(t)
 	}
-	return
+	return err
 }
 
 func (s *Server) onError(t *transaction, code int, reason string) {

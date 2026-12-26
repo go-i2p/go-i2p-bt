@@ -66,7 +66,7 @@ func (f File) Offset(info Info) (ret int64) {
 	path := f.Path(info)
 	for _, file := range info.AllFiles() {
 		if path == file.Path(info) {
-			return
+			return ret
 		}
 		ret += file.Length
 	}
@@ -111,5 +111,5 @@ func (f File) FilePieces(info Info) (fps FilePieces) {
 		fps = append(fps, FilePiece{Index: uint32(i), Length: uint32(info.PieceLength)})
 	}
 	fps = append(fps, FilePiece{Index: uint32(endPieceIndex), Length: uint32(endPieceOffset)})
-	return
+	return fps
 }

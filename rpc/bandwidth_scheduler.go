@@ -295,6 +295,7 @@ func (bs *BandwidthScheduler) startScheduler() {
 		}
 	}()
 } // stopScheduler stops the background scheduler
+
 func (bs *BandwidthScheduler) stopScheduler() {
 	if bs.ticker != nil {
 		bs.ticker.Stop()

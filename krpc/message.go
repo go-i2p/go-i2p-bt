@@ -148,14 +148,14 @@ func (e *Error) decode(vs []interface{}) (err error) {
 
 	e.Code = int(vs[0].(int64))
 	e.Reason = vs[1].(string)
-	return
+	return err
 }
 
 // UnmarshalBencode implements the interface bencode.Unmarshaler.
 func (e *Error) UnmarshalBencode(b []byte) (err error) {
 	var iface interface{}
 	if err = bencode.NewDecoder(bytes.NewBuffer(b)).Decode(&iface); err != nil {
-		return
+		return err
 	}
 
 	switch v := iface.(type) {
@@ -167,7 +167,7 @@ func (e *Error) UnmarshalBencode(b []byte) (err error) {
 		err = fmt.Errorf(`KRPC error bencode value has unexpected type: %T`, v)
 	}
 
-	return
+	return err
 }
 
 // MarshalBencode implements the interface bencode.Marshaler.
@@ -182,7 +182,7 @@ func (e Error) MarshalBencode() (ret []byte, err error) {
 	if err == nil {
 		ret = buf.Bytes()
 	}
-	return
+	return ret, err
 }
 
 func (e Error) Error() string {
@@ -388,13 +388,13 @@ func (cas *CompactAddresses) UnmarshalBinary(b []byte) (err error) {
 		for i, s := range ss {
 			var addr metainfo.Address
 			if err = addr.UnmarshalBinary([]byte(s)); err != nil {
-				return
+				return err
 			}
 			addrs[i] = addr
 		}
 	}
 
-	return
+	return err
 }
 
 /// >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -430,13 +430,13 @@ func (cn *CompactIPv4Node) UnmarshalBinary(b []byte) (err error) {
 	for i := 0; i < _len; i += 26 {
 		var ni Node
 		if err = ni.UnmarshalBinary(b[i : i+26]); err != nil {
-			return
+			return err
 		}
 		nis = append(nis, ni)
 	}
 
 	*cn = nis
-	return
+	return err
 }
 
 // MarshalBencode implements the interface bencode.Marshaler.
@@ -444,7 +444,7 @@ func (cn CompactIPv4Node) MarshalBencode() (b []byte, err error) {
 	if b, err = cn.MarshalBinary(); err == nil {
 		b, err = bencode.EncodeBytes(b)
 	}
-	return
+	return b, err
 }
 
 // UnmarshalBencode implements the interface bencode.Unmarshaler.
@@ -453,7 +453,7 @@ func (cn *CompactIPv4Node) UnmarshalBencode(b []byte) (err error) {
 	if err = bencode.DecodeBytes(b, &s); err == nil {
 		err = cn.UnmarshalBinary([]byte(s))
 	}
-	return
+	return err
 }
 
 /// >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -487,13 +487,13 @@ func (cn *CompactIPv6Node) UnmarshalBinary(b []byte) (err error) {
 	for i := 0; i < _len; i += 38 {
 		var ni Node
 		if err = ni.UnmarshalBinary(b[i : i+38]); err != nil {
-			return
+			return err
 		}
 		nis = append(nis, ni)
 	}
 
 	*cn = nis
-	return
+	return err
 }
 
 // MarshalBencode implements the interface bencode.Marshaler.
@@ -501,7 +501,7 @@ func (cn CompactIPv6Node) MarshalBencode() (b []byte, err error) {
 	if b, err = cn.MarshalBinary(); err == nil {
 		b, err = bencode.EncodeBytes(b)
 	}
-	return
+	return b, err
 }
 
 // UnmarshalBencode implements the interface bencode.Unmarshaler.
@@ -510,5 +510,5 @@ func (cn *CompactIPv6Node) UnmarshalBencode(b []byte) (err error) {
 	if err = bencode.DecodeBytes(b, &s); err == nil {
 		err = cn.UnmarshalBinary([]byte(s))
 	}
-	return
+	return err
 }

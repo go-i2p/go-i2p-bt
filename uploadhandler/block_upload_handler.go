@@ -47,7 +47,7 @@ func (fd BlockUploadHandler) OnHandShake(c *pp.PeerConn) (err error) {
 	if err = c.SetUnchoked(); err == nil {
 		err = c.SetInterested()
 	}
-	return
+	return err
 }
 
 /// ---------------------------------------------------------------------------
@@ -59,7 +59,7 @@ func (fd BlockUploadHandler) respond(pc *pp.PeerConn) (err error) {
 	} else {
 		err = fd.RespondBlock(pc)
 	}
-	return
+	return err
 }
 
 // Piece implements the interface Bep3Handler#Piece.
@@ -67,7 +67,7 @@ func (fd BlockUploadHandler) Piece(c *pp.PeerConn, i, b uint32, p []byte) (err e
 	if err = fd.OnBlock(i, b, p); err == nil {
 		err = fd.respond(c)
 	}
-	return
+	return err
 }
 
 // Unchoke implements the interface Bep3Handler#Unchoke.
@@ -78,7 +78,7 @@ func (fd BlockUploadHandler) Unchoke(pc *pp.PeerConn) (err error) {
 // Have implements the interface Bep3Handler#Have.
 func (fd BlockUploadHandler) Have(pc *pp.PeerConn, index uint32) (err error) {
 	pc.BitField.Set(index)
-	return
+	return err
 }
 
 /// ---------------------------------------------------------------------------
@@ -87,7 +87,7 @@ func (fd BlockUploadHandler) Have(pc *pp.PeerConn, index uint32) (err error) {
 // HaveAll implements the interface Bep6Handler#HaveAll.
 func (fd BlockUploadHandler) HaveAll(pc *pp.PeerConn) (err error) {
 	pc.BitField = pp.NewBitField(fd.Info.CountPieces(), true)
-	return
+	return err
 }
 
 // Reject implements the interface Bep6Handler#Reject.

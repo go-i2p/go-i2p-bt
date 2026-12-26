@@ -178,7 +178,7 @@ func NewPeerConnByDial(addr string, id, infohash metainfo.Hash, timeout time.Dur
 	if err == nil {
 		pc = NewPeerConn(conn, id, infohash)
 	}
-	return
+	return pc, err
 }
 
 func (pc *PeerConn) setReadTimeout() {
@@ -203,7 +203,7 @@ func (pc *PeerConn) SetChoked() (err error) {
 			pc.Choked = true
 		}
 	}
-	return
+	return err
 }
 
 // SetUnchoked sets the Unchoked state of the local client peer.
@@ -216,7 +216,7 @@ func (pc *PeerConn) SetUnchoked() (err error) {
 			pc.Choked = false
 		}
 	}
-	return
+	return err
 }
 
 // SetInterested sets the Interested state of the local client peer.
@@ -229,7 +229,7 @@ func (pc *PeerConn) SetInterested() (err error) {
 			pc.Interested = true
 		}
 	}
-	return
+	return err
 }
 
 // SetNotInterested sets the NotInterested state of the local client peer.
@@ -242,7 +242,7 @@ func (pc *PeerConn) SetNotInterested() (err error) {
 			pc.Interested = false
 		}
 	}
-	return
+	return err
 }
 
 // Handshake does a handshake with the peer.
@@ -272,7 +272,7 @@ func (pc *PeerConn) Handshake() error {
 func (pc *PeerConn) ReadMsg() (m Message, err error) {
 	pc.setReadTimeout()
 	err = m.Decode(pc.Conn, pc.MaxLength)
-	return
+	return m, err
 }
 
 // WriteMsg writes the message to the peer.
@@ -292,7 +292,7 @@ func (pc *PeerConn) WriteMsg(m Message) (err error) {
 			err = io.ErrShortWrite
 		}
 	}
-	return
+	return err
 }
 
 // SendKeepalive sends a Keepalive message to the peer.
@@ -435,7 +435,7 @@ func (pc *PeerConn) SendExtHandshakeMsg(m ExtendedHandshakeMsg) (err error) {
 	if err = bencode.NewEncoder(buf).Encode(m); err == nil {
 		err = pc.SendExtMsg(ExtendedIDHandshake, buf.Bytes())
 	}
-	return
+	return err
 }
 
 // SendExtMsg sends the Extended message with the extended id and the payload.
@@ -456,7 +456,7 @@ func (pc *PeerConn) SendExtMsg(extID uint8, payload []byte) error {
 // Handler.OnMessage for the corresponding type message.
 func (pc *PeerConn) HandleMessage(msg Message, handler Handler) (err error) {
 	if msg.Keepalive {
-		return
+		return err
 	}
 
 	switch {
@@ -476,7 +476,7 @@ func (pc *PeerConn) HandleMessage(msg Message, handler Handler) (err error) {
 		pc.notFirstMsg = true
 	}
 
-	return
+	return err
 }
 
 // isBep3MessageType checks if the message type belongs to BEP 3 protocol.
@@ -537,7 +537,7 @@ func (pc *PeerConn) handleBep3Message(msg Message, handler Handler) (err error) 
 			return h.Cancel(pc, msg.Index, msg.Begin, msg.Length)
 		}, msg)
 	}
-	return
+	return err
 }
 
 // handleBitFieldMessage handles the special case of BitField messages with first message validation.
@@ -584,7 +584,7 @@ func (pc *PeerConn) handleBep6Message(msg Message, handler Handler) (err error) 
 	case MTypeAllowedFast:
 		err = pc.handleAllowedFastMessage(msg, handler)
 	}
-	return
+	return err
 }
 
 // handleSuggestMessage handles MTypeSuggest messages with fast extension validation.
@@ -681,5 +681,5 @@ func (pc *PeerConn) handleExtMsg(h Bep10Handler, m Message) (err error) {
 		err = ErrNoExtHandshake
 	}
 
-	return
+	return err
 }

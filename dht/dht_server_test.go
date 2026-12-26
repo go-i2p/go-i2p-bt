@@ -60,7 +60,7 @@ func (pm *testPeerManager) GetPeers(infohash metainfo.Hash, maxnum int,
 		addrs = _addrs[:_len]
 	}
 	pm.lock.RUnlock()
-	return
+	return addrs
 }
 
 func (pm *testPeerManager) GetSampleInfoHashes(target metainfo.Hash, maxnum int) (samples []metainfo.Hash, num int) {
@@ -102,7 +102,7 @@ func newDHTServer(id metainfo.Hash, addr string, pm PeerManager) (s *Server, err
 		c := Config{ID: id, PeerManager: pm, OnSearch: onSearch, OnTorrent: onTorrent}
 		s = NewServer(conn, c)
 	}
-	return
+	return s, err
 }
 
 func ExampleServer() {

@@ -38,5 +38,7 @@ func NewNoopRoutingTableStorage() RoutingTableStorage { return noopStorage{} }
 
 type noopStorage struct{}
 
-func (s noopStorage) Load(metainfo.Hash, bool) (nodes []RoutingTableNode, err error) { return }
-func (s noopStorage) Dump(metainfo.Hash, []RoutingTableNode, bool) (err error)       { return }
+func (s noopStorage) Load(metainfo.Hash, bool) (nodes []RoutingTableNode, err error) {
+	return nodes, err
+}
+func (s noopStorage) Dump(metainfo.Hash, []RoutingTableNode, bool) (err error) { return err }

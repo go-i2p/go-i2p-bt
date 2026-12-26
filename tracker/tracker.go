@@ -247,7 +247,7 @@ func NewClient(connURL string, conf ...ClientConfig) (c Client, err error) {
 	default:
 		err = fmt.Errorf("unknown url scheme '%s'", u.Scheme)
 	}
-	return
+	return c, err
 }
 
 // extractConfig extracts the configuration from optional parameters.
@@ -304,13 +304,13 @@ func (c *tclient) Announce(ctx context.Context, req AnnounceRequest) (resp Annou
 	if c.http != nil {
 		var r httptracker.AnnounceResponse
 		if r, err = c.http.Announce(ctx, req.ToHTTPAnnounceRequest()); err != nil {
-			return
+			return resp, err
 		} else if r.FailureReason != "" {
 			err = errors.New(r.FailureReason)
-			return
+			return resp, err
 		}
 		resp.FromHTTPAnnounceResponse(r)
-		return
+		return resp, err
 	}
 
 	r := req.ToUDPAnnounceRequest()
@@ -319,21 +319,21 @@ func (c *tclient) Announce(ctx context.Context, req AnnounceRequest) (resp Annou
 	if err == nil {
 		resp.FromUDPAnnounceResponse(rs)
 	}
-	return
+	return resp, err
 }
 
 func (c *tclient) Scrape(ctx context.Context, hs []metainfo.Hash) (resp ScrapeResponse, err error) {
 	if c.http != nil {
 		var r httptracker.ScrapeResponse
 		if r, err = c.http.Scrape(ctx, hs); err != nil {
-			return
+			return resp, err
 		} else if r.FailureReason != "" {
 			err = errors.New(r.FailureReason)
-			return
+			return resp, err
 		}
 		resp = make(ScrapeResponse, len(r.Files))
 		resp.FromHTTPScrapeResponse(r)
-		return
+		return resp, err
 	}
 
 	r, err := c.udp.Scrape(ctx, hs)
@@ -341,5 +341,5 @@ func (c *tclient) Scrape(ctx context.Context, hs []metainfo.Hash) (resp ScrapeRe
 		resp = make(ScrapeResponse, len(r))
 		resp.FromUDPScrapeResponse(hs, r)
 	}
-	return
+	return resp, err
 }

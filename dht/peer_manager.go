@@ -118,7 +118,7 @@ func (tpm *tokenPeerManager) Get(id metainfo.Hash, addr net.Addr) (token string)
 		}
 	}
 	tpm.lock.RUnlock()
-	return
+	return token
 }
 
 func (tpm *tokenPeerManager) Stop() {
@@ -151,7 +151,7 @@ func (tpm *tokenPeerManager) GetPeers(infohash metainfo.Hash, maxnum int,
 		}
 	}
 	tpm.lock.RUnlock()
-	return
+	return addrs
 }
 
 // GetSampleInfoHashes returns a random sample of stored infohashes.

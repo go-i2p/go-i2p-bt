@@ -40,7 +40,7 @@ func (al AnnounceList) Unique() (announces []string) {
 			}
 		}
 	}
-	return
+	return announces
 }
 
 // URLList represents a list of the url.
@@ -59,7 +59,7 @@ func (us URLList) FullURL(index int, name string) (url string) {
 	if url = us[index]; strings.HasSuffix(url, "/") {
 		url += name
 	}
-	return
+	return url
 }
 
 // MarshalBencode implements the interface bencode.Marshaler.
@@ -88,7 +88,7 @@ func (us *URLList) UnmarshalBencode(b []byte) (err error) {
 			return errors.New("invalid 'url-lsit'")
 		}
 	}
-	return
+	return err
 }
 
 // MetaInfo represents the .torrent file.
@@ -118,7 +118,7 @@ type MetaInfo struct {
 // Load loads a MetaInfo from an io.Reader.
 func Load(r io.Reader) (mi MetaInfo, err error) {
 	err = bencode.NewDecoder(r).Decode(&mi)
-	return
+	return mi, err
 }
 
 // LoadFromFile loads a MetaInfo from a file.
@@ -128,7 +128,7 @@ func LoadFromFile(filename string) (mi MetaInfo, err error) {
 		defer f.Close()
 		mi, err = Load(f)
 	}
-	return
+	return mi, err
 }
 
 // Announces returns all the announces.
@@ -165,7 +165,7 @@ func (mi MetaInfo) Magnet(displayName string, infoHash Hash) (m Magnet) {
 
 	m.DisplayName = displayName
 	m.InfoHash = infoHash
-	return
+	return m
 }
 
 // Write encodes the metainfo to w.
@@ -181,5 +181,5 @@ func (mi MetaInfo) InfoHash() Hash {
 // Info parses the InfoBytes to the Info.
 func (mi MetaInfo) Info() (info Info, err error) {
 	err = bencode.DecodeBytes(mi.InfoBytes, &info)
-	return
+	return info, err
 }

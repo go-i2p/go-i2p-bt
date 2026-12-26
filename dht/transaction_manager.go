@@ -166,5 +166,5 @@ func (tm *transactionManager) PopTransaction(tid string, addr net.Addr) (t *tran
 		delete(tm.trans, key)
 	}
 	tm.lock.Unlock()
-	return
+	return t
 }

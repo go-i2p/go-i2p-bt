@@ -38,13 +38,13 @@ type Hash [HashSize]byte
 // NewRandomHash returns a random hash.
 func NewRandomHash() (h Hash) {
 	rand.Read(h[:])
-	return
+	return h
 }
 
 // NewHash converts the 20-bytes to Hash.
 func NewHash(b []byte) (h Hash) {
 	copy(h[:], b[:HashSize])
-	return
+	return h
 }
 
 // NewHashFromString returns a new Hash from a string.
@@ -53,7 +53,7 @@ func NewHashFromString(s string) (h Hash) {
 	if err != nil {
 		panic(err)
 	}
-	return
+	return h
 }
 
 // NewHashFromHexString returns a new Hash from a hex string.
@@ -62,7 +62,7 @@ func NewHashFromHexString(s string) (h Hash) {
 	if err != nil {
 		panic(err)
 	}
-	return
+	return h
 }
 
 // NewHashFromBytes returns a new Hash from a byte slice.
@@ -70,7 +70,7 @@ func NewHashFromBytes(b []byte) (ret Hash) {
 	hasher := sha1.New()
 	hasher.Write(b)
 	copy(ret[:], hasher.Sum(nil))
-	return
+	return ret
 }
 
 // Bytes returns the byte slice type.
@@ -110,7 +110,7 @@ func (h *Hash) UnmarshalBinary(b []byte) (err error) {
 		return errors.New("Hash.UnmarshalBinary: too few bytes")
 	}
 	copy((*h)[:], b[:HashSize])
-	return
+	return err
 }
 
 // MarshalBinary implements the interface binary.BinaryMarshaler.
@@ -129,7 +129,7 @@ func (h *Hash) UnmarshalBencode(b []byte) (err error) {
 	if err = bencode.NewDecoder(bytes.NewBuffer(b)).Decode(&s); err == nil {
 		err = h.FromString(s)
 	}
-	return
+	return err
 }
 
 // FromString resets the info hash from the string.
@@ -159,18 +159,18 @@ func (h *Hash) FromString(s string) (err error) {
 func (h *Hash) FromHexString(s string) (err error) {
 	if len(s) != 2*HashSize {
 		err = fmt.Errorf("hash hex string has bad length: %d", len(s))
-		return
+		return err
 	}
 
 	n, err := hex.Decode(h[:], []byte(s))
 	if err != nil {
-		return
+		return err
 	}
 
 	if n != HashSize {
 		panic(n)
 	}
-	return
+	return err
 }
 
 // Xor returns the hash of h XOR o.
@@ -178,7 +178,7 @@ func (h Hash) Xor(o Hash) (ret Hash) {
 	for i := range o {
 		ret[i] = h[i] ^ o[i]
 	}
-	return
+	return ret
 }
 
 // Compare returns 0 if h == o, -1 if h < o, or +1 if h > o.
@@ -213,7 +213,7 @@ func (hs Hashes) MarshalBencode() ([]byte, error) {
 func (hs *Hashes) UnmarshalBencode(b []byte) (err error) {
 	var bs []byte
 	if err = bencode.DecodeBytes(b, &bs); err != nil {
-		return
+		return err
 	}
 
 	_len := len(bs)
@@ -229,5 +229,5 @@ func (hs *Hashes) UnmarshalBencode(b []byte) (err error) {
 	}
 
 	*hs = hashes
-	return
+	return err
 }

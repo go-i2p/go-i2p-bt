@@ -109,7 +109,7 @@ func (bf BitField) Sets() (pieces Pieces) {
 			pieces = append(pieces, index)
 		}
 	}
-	return
+	return pieces
 }
 
 // Unsets returns the indexes of all the pieces that are set to 0.
@@ -121,7 +121,7 @@ func (bf BitField) Unsets() (pieces Pieces) {
 			pieces = append(pieces, index)
 		}
 	}
-	return
+	return pieces
 }
 
 // Set sets the bit of the piece to 1 by its index.
@@ -143,7 +143,7 @@ func (bf BitField) IsSet(index uint32) (set bool) {
 	if i := int(index) / 8; i < len(bf) {
 		set = bf[i]&(1<<byte(7-index%8)) != 0
 	}
-	return
+	return set
 }
 
 // Message is the message used by the peer protocol, which contains
@@ -203,7 +203,7 @@ type Message struct {
 // DecodeToMessage is equal to msg.Decode(r, maxLength).
 func DecodeToMessage(r io.Reader, maxLength uint32) (msg Message, err error) {
 	err = msg.Decode(r, maxLength)
-	return
+	return msg, err
 }
 
 // UtMetadataExtendedMsg decodes the extended payload as UtMetadataExtendedMsg.
@@ -214,7 +214,7 @@ func (m Message) UtMetadataExtendedMsg() (um UtMetadataExtendedMsg, err error) {
 		panic("the message type is Extended")
 	}
 	err = um.DecodeFromPayload(m.ExtendedPayload)
-	return
+	return um, err
 }
 
 // UnmarshalBinary implements the interface encoding.BinaryUnmarshaler,
@@ -228,7 +228,7 @@ func readByte(r io.Reader) (b byte, err error) {
 	if _, err = r.Read(bs[:]); err == nil {
 		b = bs[0]
 	}
-	return
+	return b, err
 }
 
 // Decode reads the data from r and decodes it to Message.
@@ -385,7 +385,7 @@ func (m Message) MarshalBinary() (data []byte, err error) {
 	if err = m.Encode(buf); err == nil {
 		data = buf.Bytes()
 	}
-	return
+	return data, err
 }
 
 // Encode encodes the message to buf.
@@ -397,9 +397,9 @@ func (m Message) Encode(buf *bytes.Buffer) (err error) {
 	// Write the non-keepalive message.
 	if !m.Keepalive {
 		if err = buf.WriteByte(byte(m.Type)); err != nil {
-			return
+			return err
 		} else if err = m.marshalBinaryType(buf); err != nil {
-			return
+			return err
 		}
 
 		// Calculate and reset the length of the message body.
@@ -409,7 +409,7 @@ func (m Message) Encode(buf *bytes.Buffer) (err error) {
 		}
 	}
 
-	return
+	return err
 }
 
 func (m Message) marshalBinaryType(buf *bytes.Buffer) (err error) {
@@ -433,7 +433,7 @@ func (m Message) marshalBinaryType(buf *bytes.Buffer) (err error) {
 		_, err = buf.Write(m.UnknownTypePayload)
 	}
 
-	return
+	return err
 }
 
 // marshalRequestLikeMessage encodes request, cancel, and reject messages with index, begin, and length fields.

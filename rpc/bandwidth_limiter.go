@@ -175,7 +175,7 @@ func (bm *BandwidthManager) UpdateConfiguration(config SessionConfiguration) {
 func (bm *BandwidthManager) GetStats() (downloadTokens, downloadMax, uploadTokens, uploadMax int64) {
 	downloadTokens, downloadMax = bm.downloadLimiter.GetStats()
 	uploadTokens, uploadMax = bm.uploadLimiter.GetStats()
-	return
+	return downloadTokens, downloadMax, uploadTokens, uploadMax
 }
 
 // String returns a human-readable representation of the bandwidth manager

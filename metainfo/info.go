@@ -84,7 +84,7 @@ func getAllInfoFiles(rootDir string) (files []File, err error) {
 		err = fmt.Errorf("no files in the directory '%s'", rootDir)
 	}
 
-	return
+	return files, err
 }
 
 // NewInfoFromFilePath returns a new Info from a file or directory.
@@ -93,11 +93,11 @@ func NewInfoFromFilePath(root string, pieceLength int64) (info Info, err error) 
 
 	fi, err := os.Stat(root)
 	if err != nil {
-		return
+		return info, err
 	} else if !fi.IsDir() {
 		info.Length = fi.Size()
 	} else if info.Files, err = getAllInfoFiles(root); err != nil {
-		return
+		return info, err
 	}
 
 	sort.Sort(files(info.Files))
@@ -119,7 +119,7 @@ func NewInfoFromFilePath(root string, pieceLength int64) (info Info, err error) 
 		err = fmt.Errorf("error generating pieces: %s", err)
 	}
 
-	return
+	return info, err
 }
 
 // IsDir reports whether the name is a directory, that's, the file is not
@@ -138,7 +138,7 @@ func (info Info) TotalLength() (ret int64) {
 	} else {
 		ret = info.Length
 	}
-	return
+	return ret
 }
 
 // PieceOffset returns the total offset of the piece.
@@ -164,9 +164,9 @@ func (info Info) GetFileByOffset(offset int64) (file File, fileOffset int64) {
 	for i, _len := 0, len(info.Files)-1; i <= _len; i++ {
 		file = info.Files[i]
 		if fileOffset < file.Length {
-			return
+			return file, fileOffset
 		} else if fileOffset == file.Length && i == _len {
-			return
+			return file, fileOffset
 		}
 		fileOffset -= file.Length
 	}
@@ -176,7 +176,7 @@ func (info Info) GetFileByOffset(offset int64) (file File, fileOffset int64) {
 			offset, info.TotalLength()))
 	}
 
-	return
+	return file, fileOffset
 }
 
 // AllFiles returns all the files.

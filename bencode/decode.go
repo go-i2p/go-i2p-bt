@@ -52,7 +52,7 @@ func (d *Decoder) read(p []byte) (n int, err error) {
 		d.buf = append(d.buf, p[:n]...)
 	}
 	d.n += n
-	return
+	return n, err
 }
 
 // readBytes also writes into the buffer when d.raw is set.
@@ -62,7 +62,7 @@ func (d *Decoder) readBytes(delim byte) (line []byte, err error) {
 		d.buf = append(d.buf, line...)
 	}
 	d.n += len(line)
-	return
+	return line, err
 }
 
 // readByte also writes into the buffer when d.raw is set.
@@ -72,7 +72,7 @@ func (d *Decoder) readByte() (b byte, err error) {
 		d.buf = append(d.buf, b)
 	}
 	d.n++
-	return
+	return b, err
 }
 
 // readFull also writes into the buffer when d.raw is set.
@@ -82,16 +82,16 @@ func (d *Decoder) readFull(p []byte) (n int, err error) {
 		d.buf = append(d.buf, p[:n]...)
 	}
 	d.n += n
-	return
+	return n, err
 }
 
 func (d *Decoder) peekByte() (b byte, err error) {
 	ch, err := d.r.Peek(1)
 	if err != nil {
-		return
+		return b, err
 	}
 	b = ch[0]
-	return
+	return b, err
 }
 
 // NewDecoder returns a new decoder that reads from r

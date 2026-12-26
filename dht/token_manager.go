@@ -89,7 +89,7 @@ func (tm *tokenManager) Token(addr net.Addr) (token string) {
 	token = tm.new
 	tm.lock.RUnlock()
 	tm.addrs.Store(addrs, time.Now())
-	return
+	return token
 }
 
 // Check checks whether the token associated with the node addr is valid,
@@ -103,5 +103,5 @@ func (tm *tokenManager) Check(addr net.Addr, token string) (ok bool) {
 		_, ok = tm.addrs.Load(addr.String())
 	}
 
-	return
+	return ok
 }

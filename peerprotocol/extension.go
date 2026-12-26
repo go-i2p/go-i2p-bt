@@ -144,7 +144,7 @@ func (ehm ExtendedHandshakeMsg) Encode() (b []byte, err error) {
 	if err = bencode.NewEncoder(buf).Encode(ehm); err != nil {
 		b = buf.Bytes()
 	}
-	return
+	return b, err
 }
 
 // UtMetadataExtendedMsg represents the "ut_metadata" extended message.
@@ -169,7 +169,7 @@ func (um UtMetadataExtendedMsg) EncodeToPayload(buf *bytes.Buffer) (err error) {
 	if err = bencode.NewEncoder(buf).Encode(um); err == nil {
 		_, err = buf.Write(um.Data)
 	}
-	return
+	return err
 }
 
 // EncodeToBytes is equal to
@@ -182,7 +182,7 @@ func (um UtMetadataExtendedMsg) EncodeToBytes() (b []byte, err error) {
 	if err = um.EncodeToPayload(buf); err == nil {
 		b = buf.Bytes()
 	}
-	return
+	return b, err
 }
 
 // DecodeFromPayload decodes the extended payload to itself.
@@ -191,7 +191,7 @@ func (um *UtMetadataExtendedMsg) DecodeFromPayload(b []byte) (err error) {
 	if err = dec.Decode(&um); err == nil {
 		um.Data = b[dec.BytesParsed():]
 	}
-	return
+	return err
 }
 
 // CompactPeer represents a single peer in compact format for PEX
@@ -232,7 +232,7 @@ func (pm UtPexExtendedMsg) EncodeToBytes() (b []byte, err error) {
 	if err = pm.EncodeToPayload(buf); err == nil {
 		b = buf.Bytes()
 	}
-	return
+	return b, err
 }
 
 // DecodeFromPayload decodes the extended payload to itself.

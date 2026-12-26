@@ -190,7 +190,7 @@ func (uts *Server) checkConnection(cid uint64, raddr net.Addr) (ok bool) {
 		ok = true
 	}
 	uts.lock.RUnlock()
-	return
+	return ok
 }
 
 func (uts *Server) sendError(raddr net.Addr, tid uint32, reason string) {

@@ -121,5 +121,5 @@ func getPeers(ctx context.Context, wg *sync.WaitGroup, tracker string,
 	if err == nil {
 		resp, err = client.Announce(ctx, AnnounceRequest{InfoHash: infoHash, IP: PeerAddress})
 	}
-	return
+	return resp, err
 }

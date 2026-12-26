@@ -140,7 +140,7 @@ func (rt *routingTable) Len() (n int) {
 		n += len(bkt.Nodes)
 	}
 	rt.lock.RUnlock()
-	return
+	return n
 }
 
 // Stop stops the routing table.
@@ -173,7 +173,7 @@ func (rt *routingTable) addNode(n krpc.Node, now time.Time) (r int) {
 	rt.lock.Lock()
 	r = rt.bkts[bktid].AddNode(n, now)
 	rt.lock.Unlock()
-	return
+	return r
 }
 
 // Closest returns the maxnum number of the nodes which are the closest to target.
@@ -261,7 +261,7 @@ func (b *bucket) AddNode(n krpc.Node, now time.Time) (status int) {
 			if orig.Addr.Equal(n.Addr) {
 				orig.UpdateLastChangedTime(now)
 				status = NodeExistAndUpdated
-				return
+				return status
 			}
 
 			// // TODO: Should we replace the old one??
@@ -278,7 +278,7 @@ func (b *bucket) AddNode(n krpc.Node, now time.Time) (status int) {
 		b.UpdateLastChangedTime(now)
 		b.Nodes = append(b.Nodes, newWrappedNode(b, n, now))
 		status = NodeAdded
-		return
+		return status
 	}
 
 	// The bucket is full and remove the bad node, or discard the current node.
@@ -288,13 +288,13 @@ func (b *bucket) AddNode(n krpc.Node, now time.Time) (status int) {
 			copy(b.Nodes[i:], b.Nodes[i+1:])
 			b.Nodes = append(b.Nodes, newWrappedNode(b, n, now))
 			status = NodeAdded
-			return
+			return status
 		}
 	}
 
 	// It will discard the current node and return false.
 	status = NodeNotAdded
-	return
+	return status
 }
 
 func (b *bucket) delNodeByIndex(index int) {

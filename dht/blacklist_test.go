@@ -25,7 +25,7 @@ func (bl *blacklist) portsLen() (n int) {
 		n += len(wp.Ports)
 	}
 	bl.lock.RUnlock()
-	return
+	return n
 }
 
 func (bl *blacklist) getIPs() []string {

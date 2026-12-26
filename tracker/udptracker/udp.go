@@ -280,5 +280,5 @@ func (e *Extension) DecodeFrom(b []byte) (parsed int) {
 			e.Data = b[2:parsed]
 		}
 	}
-	return
+	return parsed
 }

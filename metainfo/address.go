@@ -57,7 +57,7 @@ func NewAddress(ip interface{}, port uint16) Address {
 // NewAddressFromString returns a new Address by the address string.
 func NewAddressFromString(s string) (addr Address, err error) {
 	err = addr.FromString(s)
-	return
+	return addr, err
 }
 
 func Lookup(shost string, port int) ([]Address, error) {
@@ -122,7 +122,7 @@ func NewAddressesFromString(s string) (addrs []Address, err error) {
 	if err != nil {
 		return nil, fmt.Errorf("fail to lookup the domain '%s': %s", shost, err)
 	}
-	return
+	return addrs, err
 }
 
 func LookupNetAddr(shost string) ([]net.Addr, error) {
@@ -184,7 +184,7 @@ func (a *Address) FromString(addr string) (err error) {
 	}
 
 	a.IP = ips[0]
-	return
+	return err
 }
 
 // FromAddr sets the ip from net.Addr. // MIGRATED: Renamed from FromUDPAddr to accept any net.Addr
@@ -306,7 +306,7 @@ func (a Address) WriteBinary(w io.Writer) (m int, err error) {
 			m += 2
 		}
 	}
-	return
+	return m, err
 }
 
 // UnmarshalBinary implements the interface binary.BinaryUnmarshaler.
@@ -339,7 +339,7 @@ func (a *Address) UnmarshalBinary(b []byte) (err error) {
 		a.Port = binary.BigEndian.Uint16(b[_len:])
 	}
 
-	return
+	return err
 }
 
 // MarshalBinary implements the interface binary.BinaryMarshaler.
@@ -349,7 +349,7 @@ func (a Address) MarshalBinary() (data []byte, err error) {
 	if _, err = a.WriteBinary(buf); err == nil {
 		data = buf.Bytes()
 	}
-	return
+	return data, err
 }
 
 func (a *Address) decode(vs []interface{}) (err error) {
@@ -367,10 +367,10 @@ func (a *Address) decode(vs []interface{}) (err error) {
 	if strings.HasSuffix(host, ".i2p") {
 		a.IP, err = i2pkeys.NewI2PAddrFromBytes([]byte(host))
 		if err != nil {
-			return
+			return err
 		}
 		a.Port = uint16(6881)
-		return
+		return err
 	} else {
 		a.IP = &net.IPAddr{
 			IP: net.ParseIP(host),
@@ -383,7 +383,7 @@ func (a *Address) decode(vs []interface{}) (err error) {
 			}
 		}
 		a.Port = uint16(vs[1].(int64))
-		return
+		return err
 	}
 }
 
@@ -391,7 +391,7 @@ func (a *Address) decode(vs []interface{}) (err error) {
 func (a *Address) UnmarshalBencode(b []byte) (err error) {
 	var iface interface{}
 	if err = bencode.NewDecoder(bytes.NewBuffer(b)).Decode(&iface); err != nil {
-		return
+		return err
 	}
 
 	switch v := iface.(type) {
@@ -403,7 +403,7 @@ func (a *Address) UnmarshalBencode(b []byte) (err error) {
 		err = fmt.Errorf("unsupported type: %T", iface)
 	}
 
-	return
+	return err
 }
 
 // MarshalBencode implements the interface bencode.Marshaler.
@@ -414,7 +414,7 @@ func (a Address) MarshalBencode() (b []byte, err error) {
 	if err == nil {
 		b = buf.Bytes()
 	}
-	return
+	return b, err
 }
 
 /// >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -434,7 +434,7 @@ func NewHostAddress(host string, port uint16) HostAddress {
 // NewHostAddressFromString returns a new host address by the string.
 func NewHostAddressFromString(s string) (addr HostAddress, err error) {
 	err = addr.FromString(s)
-	return
+	return addr, err
 }
 
 // FromString parses and sets the host from the string addr.
@@ -455,7 +455,7 @@ func (a *HostAddress) FromString(addr string) (err error) {
 	}
 
 	a.Host = host
-	return
+	return err
 }
 
 func (a HostAddress) String() string {
@@ -481,7 +481,7 @@ func (a HostAddress) Addresses() (addrs []Address, err error) {
 		}
 	}
 
-	return
+	return addrs, err
 }
 
 // Equal reports whether a is equal to o.
@@ -502,14 +502,14 @@ func (a *HostAddress) decode(vs []interface{}) (err error) {
 
 	a.Host = vs[0].(string)
 	a.Port = uint16(vs[1].(int64))
-	return
+	return err
 }
 
 // UnmarshalBencode implements the interface bencode.Unmarshaler.
 func (a *HostAddress) UnmarshalBencode(b []byte) (err error) {
 	var iface interface{}
 	if err = bencode.NewDecoder(bytes.NewBuffer(b)).Decode(&iface); err != nil {
-		return
+		return err
 	}
 
 	switch v := iface.(type) {
@@ -521,7 +521,7 @@ func (a *HostAddress) UnmarshalBencode(b []byte) (err error) {
 		err = fmt.Errorf("unsupported type: %T", iface)
 	}
 
-	return
+	return err
 }
 
 // MarshalBencode implements the interface bencode.Marshaler.
@@ -532,7 +532,7 @@ func (a HostAddress) MarshalBencode() (b []byte, err error) {
 	if err == nil {
 		b = buf.Bytes()
 	}
-	return
+	return b, err
 }
 
 func ConvertAddress(addr net.Addr) (a Address, err error) {
@@ -548,5 +548,5 @@ func ConvertAddress(addr net.Addr) (a Address, err error) {
 	default:
 		err = fmt.Errorf("unsupported address type: %T", addr)
 	}
-	return
+	return a, err
 }

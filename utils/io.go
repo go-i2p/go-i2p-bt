@@ -32,5 +32,5 @@ func CopyNBuffer(dst io.Writer, src io.Reader, n int64, buf []byte) (written int
 		err = io.EOF
 	}
 
-	return
+	return written, err
 }

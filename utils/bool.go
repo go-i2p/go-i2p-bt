@@ -28,7 +28,7 @@ func NewBool(t bool) (b Bool) {
 	if t {
 		b.v = 1
 	}
-	return
+	return b
 }
 
 // Get returns the bool value.

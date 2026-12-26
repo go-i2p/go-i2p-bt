@@ -92,7 +92,7 @@ func (r *reader) ReadAt(p []byte, offset int64) (n int, err error) {
 		}
 	}
 
-	return
+	return n, err
 }
 
 func (r *reader) open(filename string) (f *os.File, err error) {
@@ -106,5 +106,5 @@ func (r *reader) open(filename string) (f *os.File, err error) {
 			r.files[filename] = f
 		}
 	}
-	return
+	return f, err
 }

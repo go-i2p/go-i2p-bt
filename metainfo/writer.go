@@ -70,7 +70,7 @@ func (w *writer) open(filename string) (f *os.File, err error) {
 		}
 	}
 
-	return
+	return f, err
 }
 
 func (w *writer) Info() Info { return w.info }
@@ -125,5 +125,5 @@ func (w *writer) WriteAt(p []byte, offset int64) (n int, err error) {
 		f.Sync()
 	}
 
-	return
+	return n, err
 }

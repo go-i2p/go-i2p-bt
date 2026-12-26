@@ -100,20 +100,20 @@ func Handshake(sock io.ReadWriter, msg HandshakeMsg) (ret HandshakeMsg, err erro
 	var read bool
 	if msg.InfoHash.IsZero() {
 		if ret, err = readInitialPeerHandshake(sock); err != nil {
-			return
+			return ret, err
 		}
 		read = true
 		msg.InfoHash = ret.InfoHash
 	}
 
 	if err = writeHandshakeMessage(sock, msg); err != nil {
-		return
+		return ret, err
 	}
 
 	if !read {
 		err = getPeerHandshakeMsg(sock, &ret)
 	}
-	return
+	return ret, err
 }
 
 // readInitialPeerHandshake reads the peer's handshake message when InfoHash is zero.
@@ -143,7 +143,7 @@ func writeHandshakeMessage(sock io.Writer, msg HandshakeMsg) error {
 func getPeerHandshakeMsg(sock io.Reader, ret *HandshakeMsg) (err error) {
 	var b [68]byte
 	if _, err = io.ReadFull(sock, b[:]); err != nil {
-		return
+		return err
 	} else if string(b[:20]) != ProtocolHeader {
 		return errInvalidProtocolHeader
 	}
@@ -151,5 +151,5 @@ func getPeerHandshakeMsg(sock io.Reader, ret *HandshakeMsg) (err error) {
 	copy(ret.ExtensionBits[:], b[20:28])
 	copy(ret.InfoHash[:], b[28:48])
 	copy(ret.PeerID[:], b[48:68])
-	return
+	return err
 }

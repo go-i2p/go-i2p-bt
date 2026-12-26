@@ -33,13 +33,13 @@ func (m Magnet) Peers() (peers []HostAddress, err error) {
 		if v != "" {
 			var addr HostAddress
 			if err = addr.FromString(v); err != nil {
-				return
+				return peers, err
 			}
 
 			peers = append(peers, addr)
 		}
 	}
-	return
+	return peers, err
 }
 
 func (m Magnet) String() string {
@@ -76,17 +76,17 @@ func ParseMagnetURI(uri string) (m Magnet, err error) {
 	u, err := url.Parse(uri)
 	if err != nil {
 		err = fmt.Errorf("error parsing uri: %s", err)
-		return
+		return m, err
 	} else if u.Scheme != "magnet" {
 		err = fmt.Errorf("unexpected scheme %q", u.Scheme)
-		return
+		return m, err
 	}
 
 	q := u.Query()
 	xt := q.Get("xt")
 	if m.InfoHash, err = parseInfohash(q.Get("xt")); err != nil {
 		err = fmt.Errorf("error parsing infohash %q: %s", xt, err)
-		return
+		return m, err
 	}
 	dropFirst(q, "xt")
 
@@ -104,13 +104,13 @@ func ParseMagnetURI(uri string) (m Magnet, err error) {
 	}
 
 	m.Params = q
-	return
+	return m, err
 }
 
 func parseInfohash(xt string) (ih Hash, err error) {
 	if !strings.HasPrefix(xt, xtPrefix) {
 		err = errors.New("bad xt parameter prefix")
-		return
+		return ih, err
 	}
 
 	var n int
@@ -122,7 +122,7 @@ func parseInfohash(xt string) (ih Hash, err error) {
 		n, err = base32.StdEncoding.Decode(ih[:], []byte(encoded))
 	default:
 		err = fmt.Errorf("unhandled xt parameter encoding (encoded length %d)", len(encoded))
-		return
+		return ih, err
 	}
 
 	if err != nil {
@@ -131,7 +131,7 @@ func parseInfohash(xt string) (ih Hash, err error) {
 		panic(fmt.Errorf("invalid length '%d' of the decoded bytes", n))
 	}
 
-	return
+	return ih, err
 }
 
 func dropFirst(vs url.Values, key string) {

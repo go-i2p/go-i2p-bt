@@ -38,7 +38,7 @@ func NewNode(id metainfo.Hash, ip net.IP, port int) Node {
 func NewNodeByUDPAddr(id metainfo.Hash, addr net.Addr) (n Node) {
 	n.ID = id
 	n.Addr.FromUDPAddr(addr)
-	return
+	return n
 }
 
 func (n Node) String() string {
@@ -60,7 +60,7 @@ func (n Node) WriteBinary(w io.Writer) (m int, err error) {
 			m += n2
 		}
 	}
-	return
+	return m, err
 }
 
 // MarshalBinary implements the interface binary.BinaryMarshaler.
@@ -70,7 +70,7 @@ func (n Node) MarshalBinary() (data []byte, err error) {
 	if _, err = n.WriteBinary(buf); err == nil {
 		data = buf.Bytes()
 	}
-	return
+	return data, err
 }
 
 // UnmarshalBinary implements the interface binary.BinaryUnmarshaler.
